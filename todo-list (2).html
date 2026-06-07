@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 40%, #f093fb 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 48px 16px 60px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(255,255,255,0.97);
+      border-radius: 28px;
+      box-shadow: 0 24px 64px rgba(102,126,234,0.28), 0 4px 16px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #667eea, #9f7aea);
+      padding: 32px 32px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      top: -60px; right: -50px;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+      bottom: -40px; left: 20px;
+    }
+    .header-top { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+    .header-icon {
+      width: 48px; height: 48px;
+      background: rgba(255,255,255,0.22);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .header h1 { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .header p  { font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 2px; padding-left: 62px; }
+
+    /* ── Stats ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .stat {
+      padding: 18px 10px;
+      text-align: center;
+      border-right: 1px solid #f0f0f0;
+    }
+    .stat:last-child { border-right: none; }
+    .stat .num {
+      font-size: 28px; font-weight: 800; display: block;
+      background: linear-gradient(135deg, #667eea, #9f7aea);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat.s-done .num { background: linear-gradient(135deg,#43e97b,#38f9d7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat.s-left .num { background: linear-gradient(135deg,#f093fb,#f5576c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat .lbl { font-size: 11px; font-weight: 600; color: #a0aec0; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 2px; }
+
+    /* ── Body ── */
+    .body { padding: 24px 28px 28px; }
+
+    /* Input row */
+    .input-wrap {
+      display: flex; gap: 10px; margin-bottom: 20px;
+      background: #f7f5ff;
+      border-radius: 16px;
+      padding: 8px 8px 8px 18px;
+      border: 2px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within { border-color: #b794f4; background: #fff; }
+    .input-wrap input {
+      flex: 1; border: none; background: none; outline: none;
+      font-family: inherit; font-size: 14px; color: #2d3748;
+    }
+    .input-wrap input::placeholder { color: #c3b9f0; }
+    .btn-add {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #667eea, #9f7aea);
+      color: #fff; border: none; border-radius: 12px;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 4px 14px rgba(102,126,234,0.35);
+    }
+    .btn-add:hover  { opacity: 0.88; }
+    .btn-add:active { transform: scale(0.96); }
+
+    /* Filters */
+    .filters { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .f-btn {
+      padding: 7px 16px; border-radius: 20px; border: 2px solid #ede9fe;
+      background: none; font-family: inherit; font-size: 12px; font-weight: 600;
+      color: #9f7aea; cursor: pointer; transition: all 0.18s;
+    }
+    .f-btn.active {
+      background: linear-gradient(135deg,#667eea,#9f7aea);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+    }
+    .f-btn:hover:not(.active) { background: #ede9fe; }
+
+    /* Progress bar */
+    .progress-wrap { margin-bottom: 22px; }
+    .progress-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 600; color: #a0aec0; margin-bottom: 8px;
+    }
+    .progress-label span { color: #667eea; }
+    .progress-track {
+      height: 8px; background: #ede9fe; border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg,#667eea,#9f7aea,#f093fb);
+      border-radius: 99px;
+      transition: width 0.4s cubic-bezier(.4,0,.2,1);
+      width: 0%;
+    }
+
+    /* List */
+    ul#todo-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    ul#todo-list li {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1.5px solid #ede9fe;
+      background: #faf9ff;
+      transition: box-shadow 0.18s, transform 0.12s, background 0.18s;
+      animation: slideIn 0.25s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes slideIn {
+      from { opacity:0; transform: translateY(-10px) scale(0.98); }
+      to   { opacity:1; transform: translateY(0)   scale(1); }
+    }
+    ul#todo-list li:hover {
+      box-shadow: 0 4px 18px rgba(102,126,234,0.14);
+      background: #fff;
+      transform: translateY(-1px);
+    }
+    ul#todo-list li.done {
+      background: #f0fff4;
+      border-color: #c6f6d5;
+      opacity: 0.7;
+    }
+    ul#todo-list li.done .item-text {
+      text-decoration: line-through;
+      color: #a0aec0;
+    }
+
+    /* Priority dot */
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot.p0 { background: #fc8181; }
+    .dot.p1 { background: #f6ad55; }
+    .dot.p2 { background: #68d391; }
+
+    /* Checkbox */
+    .check-wrap { flex-shrink: 0; }
+    .check-wrap input[type="checkbox"] { display: none; }
+    .check-wrap label {
+      width: 22px; height: 22px; border-radius: 8px;
+      border: 2px solid #c4b5fd;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.2s;
+      background: #fff;
+    }
+    .check-wrap input:checked + label {
+      background: linear-gradient(135deg,#43e97b,#38f9d7);
+      border-color: transparent;
+    }
+    .check-wrap label::after {
+      content: '✓'; color: #fff; font-size: 13px; font-weight: 800;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .check-wrap input:checked + label::after { opacity: 1; }
+
+    .item-text { flex: 1; font-size: 14px; font-weight: 500; color: #2d3748; line-height: 1.4; word-break: break-word; }
+
+    /* Category badge */
+    .badge {
+      font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .badge.b0 { background: #fff5f5; color: #c53030; }
+    .badge.b1 { background: #fffaf0; color: #c05621; }
+    .badge.b2 { background: #f0fff4; color: #276749; }
+
+    /* Delete btn */
+    .btn-del {
+      background: none; border: none; cursor: pointer;
+      width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #e2e8f0; font-size: 16px;
+      transition: background 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-del:hover { background: #fff5f5; color: #e53e3e; }
+
+    /* Empty */
+    .empty {
+      text-align: center; padding: 40px 0 24px;
+      color: #b794f4; font-size: 14px; font-weight: 600;
+    }
+    .empty .big { font-size: 44px; display: block; margin-bottom: 12px; }
+
+    /* Clear */
+    .btn-clear {
+      margin-top: 20px; width: 100%; padding: 11px;
+      background: none; border: 1.5px dashed #fed7e2;
+      border-radius: 12px; color: #fc8181;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .btn-clear:hover { background: #fff5f5; border-color: #fc8181; }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-icon">&#128221;</div>
+      <div>
+        <h1>To-Do List</h1>
+      </div>
+    </div>
+    <p>Kelola tugas harianmu dengan mudah &amp; menyenangkan</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <span class="num" id="s-total">0</span>
+      <span class="lbl">Total</span>
+    </div>
+    <div class="stat s-done">
+      <span class="num" id="s-done">0</span>
+      <span class="lbl">Selesai</span>
+    </div>
+    <div class="stat s-left">
+      <span class="num" id="s-left">0</span>
+      <span class="lbl">Tersisa</span>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+
+    <!-- Input -->
+    <div class="input-wrap">
+      <input type="text" id="todo-input" placeholder="Tambahkan tugas baru..." maxlength="120"/>
+      <button class="btn-add" onclick="addTodo()">+ Tambah</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <button class="f-btn active" onclick="setFilter('all',this)">&#127775; Semua</button>
+      <button class="f-btn" onclick="setFilter('active',this)">&#9200; Aktif</button>
+      <button class="f-btn" onclick="setFilter('done',this)">&#10003; Selesai</button>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-label">Progress <span id="pct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+
+    <!-- List -->
+    <ul id="todo-list"></ul>
+
+    <button class="btn-clear" onclick="clearDone()">&#128465; Hapus semua yang sudah selesai</button>
+  </div>
+</div>
+
+<script>
+  const PRIORITIES = ['Penting','Sedang','Santai'];
+  let todos = JSON.parse(localStorage.getItem('tdl_v2') || '[]');
+  let filter = 'all';
+
+  function save(){ localStorage.setItem('tdl_v2', JSON.stringify(todos)); }
+
+  function addTodo(){
+    const inp = document.getElementById('todo-input');
+    const txt = inp.value.trim();
+    if(!txt){ inp.focus(); return; }
+    todos.unshift({ id: Date.now(), text: txt, done: false, pri: Math.floor(Math.random()*3) });
+    save(); inp.value=''; inp.focus(); render();
+  }
+
+  function toggle(id){
+    todos = todos.map(t => t.id===id ? {...t, done:!t.done} : t);
+    save(); render();
+  }
+
+  function del(id){
+    todos = todos.filter(t => t.id!==id);
+    save(); render();
+  }
+
+  function clearDone(){
+    todos = todos.filter(t => !t.done);
+    save(); render();
+  }
+
+  function setFilter(f,btn){
+    filter=f;
+    document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render(){
+    const total = todos.length;
+    const done  = todos.filter(t=>t.done).length;
+    const left  = total - done;
+    const pct   = total ? Math.round(done/total*100) : 0;
+
+    document.getElementById('s-total').textContent = total;
+    document.getElementById('s-done').textContent  = done;
+    document.getElementById('s-left').textContent  = left;
+    document.getElementById('pct').textContent     = pct + '%';
+    document.getElementById('prog-fill').style.width = pct + '%';
+
+    let list = todos;
+    if(filter==='active') list = todos.filter(t=>!t.done);
+    if(filter==='done')   list = todos.filter(t=> t.done);
+
+    const ul = document.getElementById('todo-list');
+    if(!list.length){
+      const msg = filter==='done' ? 'Belum ada tugas selesai.'
+                : filter==='active' ? 'Semua tugas sudah selesai! &#127881;'
+                : 'Belum ada tugas. Yuk mulai! &#128640;';
+      ul.innerHTML = '<div class="empty"><span class="big">'+(filter==='done'?'&#127881;':'&#9989;')+'</span>'+msg+'</div>';
+      return;
+    }
+
+    ul.innerHTML = list.map(t => {
+      const p = t.pri ?? 0;
+      return '<li class="'+(t.done?'done':'')+'">' +
+        '<span class="dot p'+p+'"></span>' +
+        '<div class="check-wrap">' +
+          '<input type="checkbox" id="cb'+t.id+'" '+(t.done?'checked':'')+' onchange="toggle('+t.id+')">' +
+          '<label for="cb'+t.id+'"></label>' +
+        '</div>' +
+        '<span class="item-text">'+esc(t.text)+'</span>' +
+        '<span class="badge b'+p+'">'+PRIORITIES[p]+'</span>' +
+        '<button class="btn-del" onclick="del('+t.id+')" title="Hapus">&#10005;</button>' +
+      '</li>';
+    }).join('');
+  }
+
+  document.getElementById('todo-input').addEventListener('keydown', e => { if(e.key==='Enter') addTodo(); });
+  render();
+</script>
+</body>
+</html>
